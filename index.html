@@ -486,7 +486,9 @@ const QUIZ = {
 }
 ;
 const PASS = 0.8;
-const KEY = "paraplan_learn_v1";
+const QP0 = new URLSearchParams(location.search);
+// в мини-приложении прогресс хранится отдельно у каждого продавца (ключ k = «точка|имя»)
+const KEY = "paraplan_learn_v1" + (QP0.has("embed") && QP0.get("k") ? ":" + QP0.get("k") : "");
 
 /* ---------- storage ---------- */
 let state = {read:{}, quiz:{}, me:null, outbox:[]};
@@ -513,7 +515,7 @@ const EMBED = QP.has("embed") && window.parent !== window;
 if (EMBED) {
   document.documentElement.classList.add("embed");
   document.documentElement.dataset.theme = "dark";
-  if (!state.me && QP.get("name") && QP.get("point")) { state.me = {name: QP.get("name"), point: QP.get("point")}; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+  if (QP.get("name") && QP.get("point")) { state.me = {name: QP.get("name"), point: QP.get("point")}; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
 }
 
 const $ = (s, r=document) => r.querySelector(s);
@@ -631,7 +633,7 @@ function renderMe(){
   const el = $("#me-line");
   if (!state.me) { el.hidden = true; return; }
   el.hidden = false;
-  el.innerHTML = `<span>Ты: <b>${esc(state.me.name)}</b> · ${esc(state.me.point)}</span><button id="me-edit">Изменить</button>`;
+  el.innerHTML = `<span>Ты: <b>${esc(state.me.name)}</b> · ${esc(state.me.point)}</span>${EMBED ? "" : '<button id="me-edit">Изменить</button>'}`;
 }
 function renderMeForm(after){
   const me = state.me || {name: "", point: ""};
